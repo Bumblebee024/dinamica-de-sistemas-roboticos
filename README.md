@@ -47,10 +47,3 @@ HOPE_Simulacao/
 3. Siga o menu: `1` CD, `2` CI, `3` missão cartesiana, `4` reta até uma pose, `5` validação.
 
 Veja o passo a passo completo em [TUTORIAL_MATLAB.md](TUTORIAL_MATLAB.md).
-
-## Correção importante (modelagem na toolbox)
-A junta prismática **não** usa `'offset'`. O `rne` em código M da toolbox
-(`SerialLink/rne_dh.m`) usa `d = q(j)` para juntas prismáticas e ignora o offset,
-enquanto `fkine` usa `d = q + offset`. Com `offset = L` a cinemática ficava certa, mas
-a dinâmica errava em até ~4 N·m. Agora a toolbox recebe `d2 = L + q2` via
-`hope_qRTB`, e Euler–Lagrange e `rne` coincidem com erro da ordem de 1e-14.
