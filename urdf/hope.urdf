@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<!-- Projeto HOPE - manipulador R-P-R de 3 GDL sobre plataforma movel.
+     Referencial base_link = {B}: x horizontal, y vertical para cima, z normal
+     ao plano do braco, origem no topo da plataforma. Unidades SI.
+     Malhas STL exportadas do Solid Edge em mm (scale 0.001).
+     Com q = 0 o braco aponta para baixo (sentido -y); q2 = 0 = haste recolhida. -->
+<robot name="hope_rpr">
+  <material name="cinza"><color rgba="0.55 0.55 0.58 1"/></material>
+  <material name="vermelho"><color rgba="0.80 0.20 0.15 1"/></material>
+  <material name="laranja"><color rgba="0.95 0.55 0.10 1"/></material>
+  <material name="aluminio"><color rgba="0.85 0.85 0.88 1"/></material>
+  <material name="amarelo"><color rgba="0.95 0.75 0.10 1"/></material>
+  <material name="preto"><color rgba="0.15 0.15 0.15 1"/></material>
+
+  <link name="base_link">
+    <visual><geometry><mesh filename="../meshes/01_Plataforma_Movel.stl" scale="0.001 0.001 0.001"/></geometry><material name="cinza"/></visual>
+    <visual><geometry><mesh filename="../meshes/03_Torre_Base_J1.stl" scale="0.001 0.001 0.001"/></geometry><material name="vermelho"/></visual>
+    <visual><origin xyz="-0.175 -0.065 -0.195"/><geometry><mesh filename="../meshes/02_Roda.stl" scale="0.001 0.001 0.001"/></geometry><material name="preto"/></visual>
+    <visual><origin xyz="-0.175 -0.065 0.195"/><geometry><mesh filename="../meshes/02_Roda.stl" scale="0.001 0.001 0.001"/></geometry><material name="preto"/></visual>
+    <visual><origin xyz="0.175 -0.065 -0.195"/><geometry><mesh filename="../meshes/02_Roda.stl" scale="0.001 0.001 0.001"/></geometry><material name="preto"/></visual>
+    <visual><origin xyz="0.175 -0.065 0.195"/><geometry><mesh filename="../meshes/02_Roda.stl" scale="0.001 0.001 0.001"/></geometry><material name="preto"/></visual>
+  </link>
+
+  <!-- J1: rotacao em torno de zB, a altura h = 0.42 m -->
+  <joint name="J1" type="revolute">
+    <parent link="base_link"/><child link="elo1_braco"/>
+    <origin xyz="0 0.42 0" rpy="0 0 0"/><axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="40" velocity="1.5"/>
+  </joint>
+  <link name="elo1_braco">
+    <inertial><origin xyz="0 -0.09 0"/><mass value="1.80"/>
+      <inertia ixx="0.015" ixy="0" ixz="0" iyy="0.0015" iyz="0" izz="0.015"/></inertial>
+    <visual><geometry><mesh filename="../meshes/04_Braco_Fixo_Elo1.stl" scale="0.001 0.001 0.001"/></geometry><material name="laranja"/></visual>
+    <visual><geometry><mesh filename="../meshes/07_Pino_Mancal_J1.stl" scale="0.001 0.001 0.001"/></geometry><material name="preto"/></visual>
+  </link>
+
+  <!-- J2: prismatica ao longo do braco (sentido J1->J3, -y de elo1); q2 = 0 -> J3 a L = 0.18 m de J1.
+       O referencial de elo2 e girado de pi em z para que o eixo seja +y (convencao positiva). -->
+  <joint name="J2" type="prismatic">
+    <parent link="elo1_braco"/><child link="elo2_haste"/>
+    <origin xyz="0 -0.18 0" rpy="0 0 3.14159265359"/><axis xyz="0 1 0"/>
+    <limit lower="0" upper="0.32" effort="60" velocity="0.3"/>
+  </joint>
+  <link name="elo2_haste">
+    <inertial><origin xyz="0 -0.08 0"/><mass value="1.20"/>
+      <inertia ixx="0.008" ixy="0" ixz="0" iyy="0.0008" iyz="0" izz="0.008"/></inertial>
+    <visual><origin xyz="0 0 0" rpy="0 0 3.14159265359"/><geometry><mesh filename="../meshes/05_Haste_Telescopica_Elo2.stl" scale="0.001 0.001 0.001"/></geometry><material name="aluminio"/></visual>
+  </link>
+
+  <!-- J3: rotacao do suporte do esguicho em torno de z, no centro de J3 -->
+  <joint name="J3" type="revolute">
+    <parent link="elo2_haste"/><child link="elo3_suporte"/>
+    <origin xyz="0 0 0" rpy="0 0 3.14159265359"/><axis xyz="0 0 1"/>
+    <limit lower="-3.1416" upper="3.1416" effort="10" velocity="2.0"/>
+  </joint>
+  <link name="elo3_suporte">
+    <inertial><origin xyz="0 -0.04 0"/><mass value="0.75"/>
+      <inertia ixx="0.003" ixy="0" ixz="0" iyy="0.0003" iyz="0" izz="0.003"/></inertial>
+    <visual><geometry><mesh filename="../meshes/06_Suporte_Esguicho_Elo3.stl" scale="0.001 0.001 0.001"/></geometry><material name="amarelo"/></visual>
+    <visual><geometry><mesh filename="../meshes/08_Pino_J3.stl" scale="0.001 0.001 0.001"/></geometry><material name="preto"/></visual>
+  </link>
+
+  <!-- Ponto P do esguicho, a L3 = 0.10 m de J3 -->
+  <joint name="P_fixo" type="fixed">
+    <parent link="elo3_suporte"/><child link="esguicho_P"/>
+    <origin xyz="0 -0.10 0" rpy="0 0 0"/>
+  </joint>
+  <link name="esguicho_P"/>
+</robot>

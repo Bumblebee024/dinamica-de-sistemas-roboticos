@@ -1,0 +1,1 @@
+Pasta para as figuras geradas pela simulacao (opcoes 3 e 4 do menu).
